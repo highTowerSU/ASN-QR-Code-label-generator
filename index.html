@@ -112,31 +112,33 @@
         .print-only .label {
           margin: 0 !important;
           padding: 0 !important;
-          width: 25.35mm !important;  /* Neue Etikettenbreite */
-          height: 10.0mm !important;  /* Neue Etikettenhöhe */
+          width: var(--label-width, 25.35mm) !important;
+          height: var(--label-height, 10mm) !important;
           display: flex !important;
+          flex-direction: var(--label-direction, row) !important;
           align-items: center !important;
-          justify-content: flex-start !important;
+          justify-content: center !important;
           box-sizing: border-box !important;
           background: none !important;
         }
 
         .print-only .qr-code {
-          width: 9mm !important;
-          height: 9mm !important;
-          margin: 0 0 0 var(--qr-code-spacing, 0.6mm) !important;
+          width: var(--qr-code-width, 9mm) !important;
+          height: var(--qr-code-height, 9mm) !important;
+          margin: var(--qr-code-margin, 0 0 0 var(--qr-code-spacing, 0.6mm)) !important;
           padding: 0 !important;
         }
 
         .print-only .text {
-          margin: 0 !important;
-          padding: 0 0 0 1mm !important;
+          margin: var(--text-margin, 0 0 0 1mm) !important;
+          padding: var(--text-padding, 1mm 0) !important;
           font-size: var(--text-size, 11px) !important;
           line-height: 1 !important;
           white-space: nowrap !important;
           overflow: hidden !important;
           text-overflow: ellipsis !important;
-          max-width: 14mm !important;
+          max-width: var(--text-max-width, 14mm) !important;
+          max-height: var(--text-max-height, none) !important;
         }
 
         /* Entferne alle anderen möglichen Einflüsse */
@@ -165,11 +167,12 @@
         padding: 0;
       }
       .label {
-        width: 25.61mm;
-        height: 10.06mm;
+        width: var(--label-width, 25.61mm);
+        height: var(--label-height, 10.06mm);
         display: flex;
+        flex-direction: var(--label-direction, row);
         align-items: center;
-        justify-content: flex-start;
+        justify-content: center;
         padding: 0mm;
         box-sizing: border-box;
         overflow: hidden;
@@ -177,12 +180,12 @@
         background-color: white;
       }
       .qr-code {
-        width: 9mm;
-        height: 9mm;
+        width: var(--qr-code-width, 9mm);
+        height: var(--qr-code-height, 9mm);
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-left: var(--qr-code-spacing, 0.6mm);
+        margin: var(--qr-code-margin, 0 0 0 var(--qr-code-spacing, 0.6mm));
       }
       .text {
         flex: 1;
@@ -193,9 +196,10 @@
         overflow: hidden;
         text-overflow: ellipsis;
         text-align: left;
-        margin-left: 1mm;
-		padding: 1mm 0;
-        max-width: 14mm;
+        margin: var(--text-margin, 0 0 0 1mm);
+		padding: var(--text-padding, 1mm 0);
+        max-width: var(--text-max-width, 14mm);
+        max-height: var(--text-max-height, none);
         line-height: 1;
 		color: var(--font-color, black);
 		border-top:    var(--border-width, 0mm) var(--border-style, solid) var(--border-color, black);
@@ -375,13 +379,7 @@
       }
       
       .input-group input[type="number"] {
-        -moz-appearance: textfield;
-      }
-      
-      .input-group input[type="number"]::-webkit-inner-spin-button,
-      .input-group input[type="number"]::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
+        appearance: auto;
       }
       
       /* Angepasste Styles für Abstände */
@@ -426,7 +424,7 @@
       
       @media (min-width: 768px) {
         .input-grid-5 {
-          grid-template-columns: repeat(5, 1fr);
+          grid-template-columns: repeat(6, 1fr);
         }
       }
       
@@ -456,7 +454,7 @@
       
       @media (min-width: 768px) {
         .input-grid-5 {
-          grid-template-columns: auto auto auto 1fr 1fr;
+          grid-template-columns: auto auto auto auto 1fr auto;
           align-items: center;
         }
       }
@@ -737,7 +735,7 @@
     <div class="container mx-auto print-hidden">
           <div class="flex justify-between items-center mb-4">
             <h1 class="text-xl font-bold">ASN QR Code Label Generator</h1>
-            <span class="text-sm text-gray-600">v0.950</span>
+            <span class="text-sm text-gray-600">v0.960</span>
           </div>
 
           <div class="flex justify-between gap-4 mb-4 border-b pb-4">
@@ -780,6 +778,11 @@
                 <div class="input-group">
                   <label for="startNumber" class="text-sm font-medium text-gray-700">Start Number</label>
                   <input type="number" id="startNumber" x-model="startNumber" required min="1" step="1" 
+                    class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 number-input" />
+                </div>
+                <div class="input-group">
+                  <label for="duplicateCount" class="text-sm font-medium text-gray-700">Identical Labels</label>
+                  <input type="number" id="duplicateCount" x-model="duplicateCount" required min="1" step="1" 
                     class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 number-input" />
                 </div>
                 <div class="flex-grow"></div>
@@ -1246,16 +1249,9 @@
                       </label>
                     </div>
                     <div class="input-group">
-                      <select x-model="fontSize" 
-                        class="mt-1 block w-full h-9 rounded-md border-gray-300 text-xs shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                        <option value="6">6pt</option>
-                        <option value="7">7pt</option>
-                        <option value="8">8pt</option>
-                        <option value="9">9pt</option>
-                        <option value="10">10pt</option>
-                        <option value="11">11pt</option>
-                        <option value="12">12pt</option>
-                      </select>
+                      <input type="number" x-model="fontSize" 
+                        class="mt-1 block w-full h-9 rounded-md border-gray-300 text-xs shadow-sm focus:border-blue-500 focus:ring-blue-500 number-input" 
+                        min="4" max="72" step="0.5" />
                     </div>
                     <div class="input-group">
                       <div class="text-sm text-gray-600">Select the font size for label text</div>
@@ -1295,7 +1291,7 @@
                       </label>
                     </div>
                     <div class="input-group">
-                      <input type="text" id="fontColor" x-model="fontColor" required 
+                      <input type="color" id="fontColor" x-model="fontColor" required 
                         class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 prefix-input" 
                         placeholder="black" />
                     </div>
@@ -1324,6 +1320,20 @@
                     </div>
                   </div>
                   
+                  <!-- QR Code Size -->
+                  <div class="input-row">
+                    <div class="input-group"><label class="text-sm font-medium text-gray-700 flex items-center">QR Code Size</label></div>
+                    <div class="input-group"><div class="flex gap-2"><input type="number" x-model="qrCodeWidth" class="mt-1 block h-9 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 number-input" min="1" step="0.1" title="Width in mm" /><input type="number" x-model="qrCodeHeight" class="mt-1 block h-9 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 number-input" min="1" step="0.1" title="Height in mm" /></div></div>
+                    <div class="input-group"><div class="text-sm text-gray-600">Width × height of the QR code (mm)</div></div>
+                  </div>
+
+                  <!-- Text Position -->
+                  <div class="input-row">
+                    <div class="input-group"><label class="text-sm font-medium text-gray-700 flex items-center">Text Position</label></div>
+                    <div class="input-group"><select x-model="textPosition" class="mt-1 block w-full h-9 rounded-md border-gray-300 text-xs shadow-sm focus:border-blue-500 focus:ring-blue-500"><option value="right">Next to QR code</option><option value="bottom">Below QR code</option></select></div>
+                    <div class="input-group"><div class="text-sm text-gray-600">Place the text beside or below the QR code</div></div>
+                  </div>
+
                   <!-- Border Style -->
                   <div class="input-row">
                     <div class="input-group">
@@ -1364,18 +1374,9 @@
                       </label>
                     </div>
                     <div class="input-group">
-                      <select x-model="borderWidth" 
-                        class="mt-1 block w-full h-9 rounded-md border-gray-300 text-xs shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                        <option value="0">0mm</option>
-                        <option value="0.5">0.5mm</option>
-                        <option value="1">1mm</option>
-                        <option value="1.5">1.5mm</option>
-                        <option value="2">2mm</option>
-                        <option value="2.5">2.5mm</option>
-                        <option value="3">3mm</option>
-                        <option value="3.5">3.5mm</option>
-                        <option value="4">4mm</option>
-                      </select>
+                      <input type="number" x-model="borderWidth" 
+                        class="mt-1 block w-full h-9 rounded-md border-gray-300 text-xs shadow-sm focus:border-blue-500 focus:ring-blue-500 number-input" 
+                        min="0" step="0.1" />
                     </div>
                     <div class="input-group">
                       <div class="text-sm text-gray-600">Select the border size for label text</div>
@@ -1393,7 +1394,7 @@
                       </label>
                     </div>
                     <div class="input-group">
-                      <input type="text" id="borderColor" x-model="borderColor" required 
+                      <input type="color" id="borderColor" x-model="borderColor" required 
                         class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 prefix-input" 
                         placeholder="black" />
                     </div>
@@ -1751,6 +1752,7 @@
           startNumber: 1,
           prefix: "ASN",
           leadingZeros: 4,
+          duplicateCount: 1,
           showPrefix: true,
           showBorder: false,
           paddingTop: 13.14,
@@ -1760,10 +1762,11 @@
           gapVertical: 0,
           gapHorizontal: 2.5,
           labels: [],
-          textSize: '12',
-          textFont: 'Tahoma',
           textWeight: 'normal',
           qrCodeSpacing: 0.6,
+          qrCodeWidth: 9,
+          qrCodeHeight: 9,
+          textPosition: 'right',
           targetWidth: 25.35,
           targetHeight: 10.0,
           targetGapHorizontal: 2.5,
@@ -1806,7 +1809,7 @@
           fontColor: "#000000",
 		  borderColor: "#000000",
           borderStyle: "solid",
-          borderWidth: "0mm",
+          borderWidth: 0,
 
           // Page format definitions
           pageFormats: {
@@ -1930,8 +1933,9 @@
             this.labels = [];
             let totalLabels = this.labelsPerRow * this.maxRows;
             let startNumberInt = parseInt(this.startNumber, 10);
+            let duplicateCountInt = Math.max(parseInt(this.duplicateCount, 10) || 1, 1);
             for (let i = 0; i < totalLabels; i++) {
-              let number = startNumberInt + i;
+              let number = startNumberInt + Math.floor(i / duplicateCountInt);
               let text = this.showPrefix ? 
                 this.prefix + number.toString().padStart(this.leadingZeros, "0") : 
                 number.toString().padStart(this.leadingZeros, "0");
@@ -1964,6 +1968,17 @@
             root.style.setProperty('--text-font', this.fontFamily);
             root.style.setProperty('--text-weight', this.fontWeight);
             root.style.setProperty('--qr-code-spacing', `${this.qrCodeSpacing}mm`);
+            root.style.setProperty('--qr-code-width', `${this.qrCodeWidth}mm`);
+            root.style.setProperty('--qr-code-height', `${this.qrCodeHeight}mm`);
+            root.style.setProperty('--label-width', `${this.actualWidth}mm`);
+            root.style.setProperty('--label-height', `${this.actualHeight}mm`);
+            const textBelow = this.textPosition === 'bottom';
+            root.style.setProperty('--label-direction', textBelow ? 'column' : 'row');
+            root.style.setProperty('--qr-code-margin', textBelow ? `0 0 ${this.qrCodeSpacing}mm 0` : `0 0 0 ${this.qrCodeSpacing}mm`);
+            root.style.setProperty('--text-margin', textBelow ? '0' : '0 0 0 1mm');
+            root.style.setProperty('--text-padding', textBelow ? '0.3mm 0' : '1mm 0');
+            root.style.setProperty('--text-max-width', textBelow ? `${this.actualWidth}mm` : `${Math.max(parseFloat(this.actualWidth) - parseFloat(this.qrCodeWidth) - parseFloat(this.qrCodeSpacing) - 1, 1)}mm`);
+            root.style.setProperty('--text-max-height', textBelow ? `${Math.max(parseFloat(this.actualHeight) - parseFloat(this.qrCodeHeight) - parseFloat(this.qrCodeSpacing), 1)}mm` : 'none');
             root.style.setProperty('--labels-per-row', this.labelsPerRow);
             root.style.setProperty('--max-rows', this.maxRows);
             root.style.setProperty('--font-color', this.fontColor );
@@ -2209,7 +2224,8 @@
             "qrCode": {
               "width": 9,
               "height": 9,
-              "marginLeft": 0.5
+              "marginLeft": 0.5,
+              "textPosition": "right"
             },
             "text": {
               "fontSize": 11,
@@ -2219,7 +2235,7 @@
 			  "fontColor": "#000000",
               "borderColor": "#000000",
               "borderStyle": "solid",
-              "borderWidth": "0px"
+              "borderWidth": 0
             }
           };
           console.log('Verwende Fallback-Konfiguration:', fallbackConfig);
@@ -2266,11 +2282,12 @@
             general: {
               prefix: alpineApp.prefix,
               leadingZeros: parseInt(alpineApp.leadingZeros),
-              startNumber: parseInt(alpineApp.startNumber)
+              startNumber: parseInt(alpineApp.startNumber),
+              duplicateCount: parseInt(alpineApp.duplicateCount)
             },
             pageFormat: {
               format: alpineApp.pageFormat,
-              orientation: alpineApp.orientation
+              orientation: alpineApp.pageOrientation
             },
             pageMargins: {
               viewMode: alpineApp.marginViewMode,
@@ -2309,10 +2326,16 @@
               horizontal: parseFloat(alpineApp.targetGapHorizontal),
               vertical: parseFloat(alpineApp.targetGapVertical)
             },
+            qrCode: {
+              width: parseFloat(alpineApp.qrCodeWidth),
+              height: parseFloat(alpineApp.qrCodeHeight),
+              marginLeft: parseFloat(alpineApp.qrCodeSpacing),
+              textPosition: alpineApp.textPosition
+            },
             text: {
-              fontSize: parseInt(alpineApp.textSize),
-              fontFamily: alpineApp.textFont,
-              fontWeight: alpineApp.textWeight || 'normal',
+              fontSize: parseFloat(alpineApp.fontSize),
+              fontFamily: alpineApp.fontFamily,
+              fontWeight: alpineApp.fontWeight || 'normal',
               fontColor: alpineApp.fontColor || 'black',
 			  borderColor: alpineApp.borderColor || 'black',
               borderStyle: alpineApp.borderStyle || 'solid',
@@ -2477,11 +2500,12 @@
               alpineApp.prefix = config.general.prefix;
               alpineApp.leadingZeros = config.general.leadingZeros;
               alpineApp.startNumber = config.general.startNumber;
+              alpineApp.duplicateCount = config.general.duplicateCount ?? alpineApp.duplicateCount;
             }
 
             if (config.pageFormat) {
               alpineApp.pageFormat = config.pageFormat.format;
-              alpineApp.orientation = config.pageFormat.orientation;
+              alpineApp.pageOrientation = config.pageFormat.orientation;
             }
 
             if (config.pageMargins) {
@@ -2513,10 +2537,17 @@
               alpineApp.targetGapVertical = config.spacing.vertical;
             }
 
+            if (config.qrCode) {
+              alpineApp.qrCodeWidth = config.qrCode.width ?? alpineApp.qrCodeWidth;
+              alpineApp.qrCodeHeight = config.qrCode.height ?? alpineApp.qrCodeHeight;
+              alpineApp.qrCodeSpacing = config.qrCode.marginLeft ?? alpineApp.qrCodeSpacing;
+              alpineApp.textPosition = config.qrCode.textPosition ?? alpineApp.textPosition;
+            }
+
             if (config.text) {
-              alpineApp.textSize = config.text.fontSize;
-              alpineApp.textFont = config.text.fontFamily;
-              alpineApp.textWeight = config.text.fontWeight;
+              alpineApp.fontSize = config.text.fontSize;
+              alpineApp.fontFamily = config.text.fontFamily;
+              alpineApp.fontWeight = config.text.fontWeight;
               alpineApp.fontColor = config.text.fontColor;
 			  alpineApp.borderColor = config.text.borderColor;
               alpineApp.borderStyle = config.text.borderStyle;

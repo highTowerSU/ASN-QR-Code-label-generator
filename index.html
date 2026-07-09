@@ -43,8 +43,8 @@
         html, body {
           margin: 0 !important;
           padding: 0 !important;
-          width: var(--page-width, 210mm);
-          height: var(--page-height, 297mm);
+          width: 210mm;
+          height: 297mm;
           position: relative;
         }
 
@@ -59,8 +59,8 @@
           left: 0 !important;
           margin: 0 !important;
           padding: 0 !important;
-        width: var(--page-width, 210mm);
-        height: var(--page-height, 297mm);
+        width: 210mm;
+        height: 297mm;
         }
 
         /* Neue Styles für die Visualisierungen im Druckmodus */
@@ -68,8 +68,8 @@
           position: absolute !important;
           top: 0 !important;
           left: 0 !important;
-          width: var(--page-width, 210mm) !important;
-          height: var(--page-height, 297mm) !important;
+          width: 210mm !important;
+          height: 297mm !important;
           margin: 0 !important;
           padding: 0 !important;
         }
@@ -98,12 +98,12 @@
           left: var(--padding-left) !important;
           margin: 0 !important;
           padding: 0 !important;
-          width: calc(var(--page-width, 210mm) - var(--padding-left) - var(--padding-right)) !important;
-          height: calc(var(--page-height, 297mm) - var(--padding-top) - var(--padding-bottom)) !important;
+          width: calc(210mm - var(--padding-left) - var(--padding-right)) !important;
+          height: calc(297mm - var(--padding-top) - var(--padding-bottom)) !important;
           display: grid !important;
-          grid-template-columns: repeat(var(--labels-per-row), var(--label-width, 25.35mm)) !important;
-          grid-template-rows: repeat(var(--max-rows), var(--label-height, 10mm)) !important;
-          gap: var(--gap-vertical, 0mm) var(--gap-horizontal, 2.5mm) !important;
+          grid-template-columns: repeat(7, 25.35mm) !important;
+          grid-template-rows: repeat(27, 10.0mm) !important;
+          gap: 0mm 2.5mm !important;
           box-sizing: border-box !important;
           transform: none !important;
           background: none !important;
@@ -1578,7 +1578,7 @@
           'margin-view-label': marginViewMode === 'label',
           'margin-view-both': marginViewMode === 'both'
         }">
-          <div class="a4-border" :class="{'hidden': !printTestingEnabled}"></div>
+          <div class="a4-border"></div>
           
           <!-- Page Margins Visualization -->
           <div class="padding-visualization" 
@@ -1662,7 +1662,7 @@
           'margin-view-label': marginViewMode === 'label' && printTestingEnabled,
           'margin-view-both': marginViewMode === 'both' && printTestingEnabled
         }">
-          <div class="a4-border" :class="{'hidden': !printTestingEnabled}"></div>
+          <div class="a4-border"></div>
           
           <!-- Page Margins Visualization -->
           <div class="padding-visualization" 
@@ -1945,17 +1945,7 @@
             this.calculateMargins();
           },
 
-          syncLayoutValues() {
-            this.paddingTop = parseFloat(this.targetPaddingTop) || 0;
-            this.paddingRight = parseFloat(this.targetPaddingRight) || 0;
-            this.paddingBottom = parseFloat(this.targetPaddingBottom) || 0;
-            this.paddingLeft = parseFloat(this.targetPaddingLeft) || 0;
-            this.gapHorizontal = parseFloat(this.targetGapHorizontal) || 0;
-            this.gapVertical = parseFloat(this.targetGapVertical) || 0;
-          },
-
           renderLabels() {
-            this.syncLayoutValues();
             let container = document.getElementById("label-container");
             let printContainer = document.getElementById("print-label-container");
             container.innerHTML = "";
@@ -2515,7 +2505,7 @@
 
             if (config.pageFormat) {
               alpineApp.pageFormat = config.pageFormat.format;
-              alpineApp.pageOrientation = config.pageFormat.orientation ?? alpineApp.pageOrientation;
+              alpineApp.pageOrientation = config.pageFormat.orientation;
             }
 
             if (config.pageMargins) {
@@ -2580,11 +2570,7 @@
               alpineApp.areAllSectionsOpen = config.uiState.areAllSectionsOpen;
             }
 
-            // Aktualisiere Seitenmaße, wirksame Layoutwerte und Labels
-            alpineApp.updatePageDimensions();
-            alpineApp.syncLayoutValues();
-            alpineApp.calculateScaling();
-            alpineApp.calculatePaddingScaling();
+            // Aktualisiere die Labels
             alpineApp.generateLabels();
 
             showNotification('✓ Configuration loaded successfully');
